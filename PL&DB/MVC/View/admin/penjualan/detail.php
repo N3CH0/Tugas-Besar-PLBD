@@ -32,14 +32,16 @@
                                 <?= date('d M Y H:i', strtotime($penjualan['tanggal'])) ?>
                             </div>
                         </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon green"><i class="fa-solid fa-user"></i></div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-user"></i></div>
                         <div>
                             <div class="stat-label">Pencatat</div>
                             <div style="font-weight: 700;"><?= htmlspecialchars($penjualan['pencatat']) ?></div>
                         </div>
                     </div>
+
                     <div class="stat-card">
                         <div class="stat-icon amber"><i class="fa-solid fa-credit-card"></i></div>
                         <div>
@@ -72,14 +74,13 @@
                                         <td>Rp <?= number_format($d['harga_satuan'], 0, ',', '.') ?></td>
                                         <td>Rp <?= number_format($d['subtotal'], 0, ',', '.') ?></td>
                                     </tr>
-                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <div class="table-footer">
                         <span></span>
-                        <span style="font-size: 16px;"><strong>TOTAL: Rp <?= number_format($penjualan['total'], 0, ',', '.') ?>
-                        </strong></span>
+                        <span style="font-size: 16px;"><strong>TOTAL: Rp <?= number_format($penjualan['total'], 0, ',', '.') ?></strong></span>
                     </div>
                 </div>
             </main>

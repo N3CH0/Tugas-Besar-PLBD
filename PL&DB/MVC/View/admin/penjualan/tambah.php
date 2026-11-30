@@ -47,9 +47,9 @@
                                             <select name="id_barang[]" class="form-control" style="padding-left: 14px;" required onchange="updateHarga(this)">
                                                 <option value="">-- Pilih Barang --</option>
                                                 <?php foreach ($dataBarang as $b): ?>
-                                               <option value="<?= $b['id_barang'] ?>" data-harga="<?= $b['harga_jual'] ?>" data-stok="<?= $b['stok'] ?>">
-                                                    <?= htmlspecialchars($b['nama_barang']) ?> (Stok: <?= $b['stok'] ?>) - Rp <?= number_format($b['harga_jual'], 0, ',', '.') ?>
-                                                </option>
+                                                    <option value="<?= $b['id_barang'] ?>" data-harga="<?= $b['harga_jual'] ?>" data-stok="<?= $b['stok'] ?>">
+                                                        <?= htmlspecialchars($b['nama_barang']) ?> (Stok: <?= $b['stok'] ?>) - Rp <?= number_format($b['harga_jual'], 0, ',', '.') ?>
+                                                    </option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
@@ -74,12 +74,13 @@
         </div>
         <script>
             function addItem() {
-            const list = document.getElementById('item-list');
-            const first = list.querySelector('.item-row');
-            const clone = first.cloneNode(true);
-            clone.querySelector('select').value = '';
-            clone.querySelector('input[type="number"]').value = '1';
-            list.appendChild(clone);
+                const list = document.getElementById('item-list');
+                const first = list.querySelector('.item-row');
+                const clone = first.cloneNode(true);
+
+                clone.querySelector('select').value = '';
+                clone.querySelector('input[type="number"]').value = '1';
+                list.appendChild(clone);
             }
         </script>
     </body>

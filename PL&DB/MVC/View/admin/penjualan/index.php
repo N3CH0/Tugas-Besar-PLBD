@@ -43,23 +43,27 @@
                             <tbody>
                                 <?php if ($dataPenjualan): ?>
                                     <?php foreach ($dataPenjualan as $p): ?>
-                                <tr>
-                                    <td class="number-col">#<?= $p['id_penjualan'] ?></td>
-                                    <td><?= date('d M Y H:i', strtotime($p['tanggal'])) ?></td>
-                                    <td><?= htmlspecialchars($p['pencatat']) ?></td>
-                                    <td><span class="badge badge-blue"><?= strtoupper($p['metode_bayar']) ?></span></td>
-                                    <td><strong>Rp <?= number_format($p['total'], 0, ',', '.') ?></strong></td>
-                                    <td class="action-col">
-                                        <a href="index.php?page=penjualan&aksi=detail&id=<?= $p['id_penjualan'] ?>" class="btn btn-primary btn-sm">
-                                            <i class="fa-solid fa-eye"></i></a>
-                                        <a href="index.php?page=penjualan&aksi=hapus&id=<?= $p['id_penjualan'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus transaksi ini?')">
-                                            <i class="fa-solid fa-trash"></i></a>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
+                                        <tr>
+                                            <td class="number-col">#<?= $p['id_penjualan'] ?></td>
+                                            <td><?= date('d M Y H:i', strtotime($p['tanggal'])) ?></td>
+                                            <td><?= htmlspecialchars($p['pencatat']) ?></td>
+                                            <td><span class="badge badge-blue"><?= strtoupper($p['metode_bayar']) ?></span></td>
+                                            <td><strong>Rp <?= number_format($p['total'], 0, ',', '.') ?></strong></td>
+                                            <td class="action-col">
+                                                <a href="index.php?page=penjualan&aksi=detail&id=<?= $p['id_penjualan'] ?>" class="btn btn-primary btn-sm"><i class="fa-solid fa-eye"></i></a>
+                                                <a href="index.php?page=penjualan&aksi=hapus&id=<?= $p['id_penjualan'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus transaksi ini?')"><i class="fa-solid fa-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
                                 <?php else: ?>
-                                <tr>
-                                    <td colspan="6"><div class="empty-state"><i class="fa-regular fa-folder-open"></i><h2>Belum ada transaksi</h2></div></td></tr>
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="empty-state">
+                                                <i class="fa-regular fa-folder-open"></i>
+                                                <h2>Belum ada transaksi</h2>
+                                            </div>
+                                        </td>
+                                    </tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>
