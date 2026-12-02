@@ -1,47 +1,115 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
---
--- Host: localhost:3306
--- Generation Time: Dec 02, 2026 at 12:30 PM
--- Server version: 8.0.30
--- PHP Version: 8.1.10
+DROP DATABASE IF EXISTS db_toko_ikan;
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+CREATE DATABASE db_toko_ikan CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
+USE db_toko_ikan;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+-- Login Admin + Karyawan
+CREATE TABLE pengguna (
+    id_pengguna INT AUTO_INCREMENT,
+    nama VARCHAR(50) NOT NULL,
+    username VARCHAR(30) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    peran ENUM('pemilik', 'karyawan') NOT NULL DEFAULT 'karyawan',
+    CONSTRAINT pk_pengguna PRIMARY KEY (id_pengguna),
+    CONSTRAINT uq_pengguna_username UNIQUE (username)
+) ENGINE = InnoDB;
 
---
--- Database: `db_toko_ikan`
---
+-- Kategori
+CREATE TABLE kategori (
+    id_kategori INT AUTO_INCREMENT,
+    nama_kategori VARCHAR(30) NOT NULL,
+    CONSTRAINT pk_kategori PRIMARY KEY (id_kategori),
+    CONSTRAINT uq_kategori_nama UNIQUE (nama_kategori)
+) ENGINE = InnoDB;
 
--- --------------------------------------------------------
+-- Barang
+CREATE TABLE barang (
+    id_barang INT AUTO_INCREMENT,
+    id_kategori INT NOT NULL,
+    nama_barang VARCHAR(50) NOT NULL,
+    harga_jual DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    stok INT NOT NULL DEFAULT 0,
+    stok_minimum INT NOT NULL DEFAULT 0,
+    CONSTRAINT pk_barang PRIMARY KEY (id_barang),
+    CONSTRAINT uq_barang_nama UNIQUE (nama_barang),
+    CONSTRAINT fk_barang_kategori FOREIGN KEY (id_kategori) REFERENCES kategori (id_kategori) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT chk_barang_harga CHECK (harga_jual >= 0),
+    CONSTRAINT chk_barang_stok CHECK (stok >= 0),
+    CONSTRAINT chk_barang_stok_min CHECK (stok_minimum >= 0)
+) ENGINE = InnoDB;
 
---
--- Table structure for table `barang`
---
+-- Penjualan
+CREATE TABLE penjualan (
+    id_penjualan INT AUTO_INCREMENT,
+    id_pengguna INT NOT NULL,
+    tanggal DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    metode_bayar ENUM('tunai', 'transfer', 'qris') NOT NULL DEFAULT 'tunai',
+    total DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    CONSTRAINT pk_penjualan PRIMARY KEY (id_penjualan),
+    CONSTRAINT fk_penjualan_pengguna FOREIGN KEY (id_pengguna) REFERENCES pengguna (id_pengguna) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT chk_penjualan_total CHECK (total >= 0),
+    INDEX idx_penjualan_tanggal (tanggal)
+) ENGINE = InnoDB;
 
-CREATE TABLE `barang` (
-  `id_barang` int NOT NULL,
-  `id_kategori` int NOT NULL,
-  `nama_barang` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
-  `harga_jual` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `stok` int NOT NULL DEFAULT '0',
-  `stok_minimum` int NOT NULL DEFAULT '0'
-) ;
+-- Detail Penjualan
+CREATE TABLE detail_penjualan (
+    id_penjualan INT NOT NULL,
+    id_barang INT NOT NULL,
+    jumlah INT NOT NULL,
+    harga_satuan DECIMAL(12, 2) NOT NULL,
+    subtotal DECIMAL(12, 2) NOT NULL,
+    CONSTRAINT pk_detail_penjualan PRIMARY KEY (id_penjualan, id_barang),
+    CONSTRAINT fk_dp_penjualan FOREIGN KEY (id_penjualan) REFERENCES penjualan (id_penjualan) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_dp_barang FOREIGN KEY (id_barang) REFERENCES barang (id_barang) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT chk_dp_jumlah CHECK (jumlah > 0),
+    CONSTRAINT chk_dp_harga CHECK (harga_satuan >= 0),
+    CONSTRAINT chk_dp_subtotal CHECK (
+        subtotal = jumlah * harga_satuan
+    )
+) ENGINE = InnoDB;
 
---
--- Dumping data for table `barang`
---
+-- DATA AWAL JAKI (IGNORE)
+-- Pengguna
+INSERT INTO
+    pengguna (
+        nama,
+        username,
+        password,
+        peran
+    )
+VALUES (
+        'Azhar Maulani',
+        'pemilik',
+        'pemilik',
+        'pemilik'
+    ),
+    (
+        'Karyawan Toko',
+        'karyawan',
+        'karyawan',
+        'karyawan'
+    );
 
-INSERT INTO `barang` (`id_barang`, `id_kategori`, `nama_barang`, `harga_jual`, `stok`, `stok_minimum`) VALUES
-(1, 1, 'Moley', 20000.00, 23, 5),
+-- Kategori
+INSERT INTO
+    kategori (nama_kategori)
+VALUES ('ikan'),
+    ('pakan'),
+    ('perlengkapan'),
+    ('aksesoris'),
+    ('obat');
+
+-- Barang
+INSERT INTO
+    barang (
+        id_kategori,
+        nama_barang,
+        harga_jual,
+        stok,
+        stok_minimum
+    )
+VALUES (1, 1, 'Moley', 20000.00, 23, 5),
 (2, 1, 'Cupang', 25000.00, 19, 5),
 (3, 1, 'Koki Panda', 30000.00, 10, 3),
 (4, 1, 'Koi', 20000.00, 7, 3),
@@ -57,225 +125,116 @@ INSERT INTO `barang` (`id_barang`, `id_kategori`, `nama_barang`, `harga_jual`, `
 (14, 3, 'Busa', 10000.00, 19, 3),
 (15, 1, 'Ikan Mas', 65000.00, 8, 2);
 
--- --------------------------------------------------------
+-- Penjualan
+INSERT INTO
+    penjualan (
+        id_pengguna,
+        tanggal,
+        metode_bayar,
+        total
+    )
+VALUES (
+        2,
+        '2026-10-12',
+        'tunai',
+        10000
+    ),
+    (
+        2,
+        '2026-10-12',
+        'tunai',
+        40000
+    ),
+    (
+        2,
+        '2026-10-12',
+        'tunai',
+        65000
+    ),
+    (
+        2,
+        '2026-10-12',
+        'transfer',
+        28000
+    );
 
---
--- Table structure for table `detail_penjualan`
---
+-- Detail Penjualan
+INSERT INTO
+    detail_penjualan (
+        id_penjualan,
+        id_barang,
+        jumlah,
+        harga_satuan,
+        subtotal
+    )
+VALUES (1, 11, 1, 10000.00, 10000.00),
+(2, 10, 2, 10000.00, 20000.00),
+(3, 1, 1, 20000.00, 20000.00),
+(4, 1, 1, 20000.00, 20000.00),
+(5, 12, 1, 50000.00, 50000.00),
+(6, 10, 1, 10000.00, 10000.00),
+(7, 5, 4, 3000.00, 12000.00),
+(8, 4, 1, 20000.00, 20000.00),
+(9, 9, 1, 14000.00, 14000.00),
+(10, 1, 1, 20000.00, 20000.00),
+(11, 14, 1, 10000.00, 10000.00),
+(12, 5, 3, 3000.00, 9000.00),
+(13, 10, 1, 10000.00, 10000.00),
+(14, 13, 1, 200000.00, 200000.00),
+(15, 10, 3, 10000.00, 30000.00),
+(16, 11, 1, 10000.00, 10000.00),
+(17, 14, 1, 10000.00, 10000.00),
+(18, 12, 1, 50000.00, 50000.00),
+(19, 10, 1, 10000.00, 10000.00),
+(20, 1, 1, 20000.00, 20000.00),
+(21, 15, 1, 65000.00, 65000.00),
+(22, 14, 1, 10000.00, 10000.00);
 
-CREATE TABLE `detail_penjualan` (
-  `id_penjualan` int NOT NULL,
-  `id_barang` int NOT NULL,
-  `jumlah` int NOT NULL,
-  `harga_satuan` decimal(12,2) NOT NULL,
-  `subtotal` decimal(12,2) NOT NULL
-) ;
+-- Ringkasan penjualan per hari & metode bayar
+SELECT
+    DATE(tanggal) AS tanggal,
+    metode_bayar,
+    COUNT(*) AS jumlah_transaksi,
+    SUM(total) AS total_pemasukan
+FROM penjualan
+GROUP BY
+    DATE(tanggal),
+    metode_bayar
+ORDER BY tanggal, metode_bayar;
 
---
--- Dumping data for table `detail_penjualan`
---
+-- Cek status stok
+SELECT
+    nama_barang,
+    stok,
+    stok_minimum,
+    CASE
+        WHEN stok <= stok_minimum THEN 'MENIPIS'
+        ELSE 'AMAN'
+    END AS status_stok
+FROM barang
+ORDER BY (stok - stok_minimum), nama_barang;
 
-INSERT INTO `detail_penjualan` (`id_penjualan`, `id_barang`, `jumlah`, `harga_satuan`, `subtotal`) VALUES
-(6, 11, 1, 10000.00, 10000.00),
-(7, 10, 2, 10000.00, 20000.00),
-(8, 1, 1, 20000.00, 20000.00),
-(9, 1, 1, 20000.00, 20000.00),
-(10, 12, 1, 50000.00, 50000.00),
-(11, 10, 1, 10000.00, 10000.00),
-(12, 5, 4, 3000.00, 12000.00),
-(13, 4, 1, 20000.00, 20000.00),
-(13, 9, 1, 14000.00, 14000.00),
-(14, 1, 1, 20000.00, 20000.00),
-(14, 14, 1, 10000.00, 10000.00),
-(15, 5, 3, 3000.00, 9000.00),
-(16, 10, 1, 10000.00, 10000.00),
-(17, 13, 1, 200000.00, 200000.00),
-(18, 10, 3, 10000.00, 30000.00),
-(19, 11, 1, 10000.00, 10000.00),
-(20, 14, 1, 10000.00, 10000.00),
-(21, 12, 1, 50000.00, 50000.00),
-(22, 10, 1, 10000.00, 10000.00),
-(23, 1, 1, 20000.00, 20000.00),
-(24, 15, 1, 65000.00, 65000.00),
-(25, 14, 1, 10000.00, 10000.00);
+-- Barang terlaris
+SELECT
+    b.nama_barang,
+    SUM(dp.jumlah) AS total_terjual,
+    SUM(dp.subtotal) AS total_nilai
+FROM
+    detail_penjualan dp
+    JOIN barang b ON b.id_barang = dp.id_barang
+    JOIN kategori k ON k.id_kategori = b.id_kategori
+WHERE
+    k.nama_kategori = 'ikan'
+GROUP BY
+    b.id_barang,
+    b.nama_barang
+ORDER BY total_terjual DESC, b.nama_barang;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `kategori`
---
-
-CREATE TABLE `kategori` (
-  `id_kategori` int NOT NULL,
-  `nama_kategori` varchar(30) COLLATE utf8mb4_general_ci NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `kategori`
---
-
-INSERT INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES
-(4, 'aksesoris'),
-(1, 'ikan'),
-(5, 'obat'),
-(2, 'pakan'),
-(3, 'perlengkapan');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pengguna`
---
-
-CREATE TABLE `pengguna` (
-  `id_pengguna` int NOT NULL,
-  `nama` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
-  `username` varchar(30) COLLATE utf8mb4_general_ci NOT NULL,
-  `password` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
-  `peran` enum('pemilik','karyawan') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'karyawan'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `pengguna`
---
-
-INSERT INTO `pengguna` (`id_pengguna`, `nama`, `username`, `password`, `peran`) VALUES
-(1, 'Azhar Maulani', 'pemilik', 'pemilik', 'pemilik'),
-(2, 'Karyawan Toko', 'karyawan', 'karyawan', 'karyawan');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `penjualan`
---
-
-CREATE TABLE `penjualan` (
-  `id_penjualan` int NOT NULL,
-  `id_pengguna` int NOT NULL,
-  `tanggal` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `metode_bayar` enum('tunai','transfer','qris') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'tunai',
-  `total` decimal(12,2) NOT NULL DEFAULT '0.00'
-) ;
-
---
--- Dumping data for table `penjualan`
---
-
-INSERT INTO `penjualan` (`id_penjualan`, `id_pengguna`, `tanggal`, `metode_bayar`, `total`) VALUES
-(6, 1, '2026-12-02 20:20:30', 'tunai', 10000.00),
-(7, 1, '2026-12-02 20:20:53', 'tunai', 20000.00),
-(8, 1, '2026-12-02 20:21:11', 'qris', 20000.00),
-(9, 1, '2026-12-02 20:21:21', 'tunai', 20000.00),
-(10, 1, '2026-12-02 20:21:35', 'tunai', 50000.00),
-(11, 1, '2026-12-02 20:21:47', 'tunai', 10000.00),
-(12, 1, '2026-12-02 20:22:17', 'tunai', 12000.00),
-(13, 1, '2026-12-02 20:23:18', 'qris', 34000.00),
-(14, 1, '2026-12-02 20:23:49', 'tunai', 30000.00),
-(15, 1, '2026-12-02 20:24:04', 'tunai', 9000.00),
-(16, 1, '2026-12-02 20:24:28', 'tunai', 10000.00),
-(17, 1, '2026-12-02 20:24:38', 'transfer', 200000.00),
-(18, 1, '2026-12-02 20:24:49', 'qris', 30000.00),
-(19, 1, '2026-12-02 20:25:27', 'tunai', 10000.00),
-(20, 1, '2026-12-02 20:25:45', 'tunai', 10000.00),
-(21, 1, '2026-12-02 20:26:03', 'transfer', 50000.00),
-(22, 1, '2026-12-02 20:26:23', 'tunai', 10000.00),
-(23, 1, '2026-12-02 20:27:17', 'tunai', 20000.00),
-(24, 1, '2026-12-02 20:27:33', 'transfer', 65000.00),
-(25, 1, '2026-12-02 20:27:44', 'qris', 10000.00);
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `barang`
---
-ALTER TABLE `barang`
-  ADD PRIMARY KEY (`id_barang`),
-  ADD UNIQUE KEY `uq_barang_nama` (`nama_barang`),
-  ADD KEY `fk_barang_kategori` (`id_kategori`);
-
---
--- Indexes for table `detail_penjualan`
---
-ALTER TABLE `detail_penjualan`
-  ADD PRIMARY KEY (`id_penjualan`,`id_barang`),
-  ADD KEY `fk_dp_barang` (`id_barang`);
-
---
--- Indexes for table `kategori`
---
-ALTER TABLE `kategori`
-  ADD PRIMARY KEY (`id_kategori`),
-  ADD UNIQUE KEY `uq_kategori_nama` (`nama_kategori`);
-
---
--- Indexes for table `pengguna`
---
-ALTER TABLE `pengguna`
-  ADD PRIMARY KEY (`id_pengguna`),
-  ADD UNIQUE KEY `uq_pengguna_username` (`username`);
-
---
--- Indexes for table `penjualan`
---
-ALTER TABLE `penjualan`
-  ADD PRIMARY KEY (`id_penjualan`),
-  ADD KEY `fk_penjualan_pengguna` (`id_pengguna`),
-  ADD KEY `idx_penjualan_tanggal` (`tanggal`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `barang`
---
-ALTER TABLE `barang`
-  MODIFY `id_barang` int NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `kategori`
---
-ALTER TABLE `kategori`
-  MODIFY `id_kategori` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `pengguna`
---
-ALTER TABLE `pengguna`
-  MODIFY `id_pengguna` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `penjualan`
---
-ALTER TABLE `penjualan`
-  MODIFY `id_penjualan` int NOT NULL AUTO_INCREMENT;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `barang`
---
-ALTER TABLE `barang`
-  ADD CONSTRAINT `fk_barang_kategori` FOREIGN KEY (`id_kategori`) REFERENCES `kategori` (`id_kategori`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
---
--- Constraints for table `detail_penjualan`
---
-ALTER TABLE `detail_penjualan`
-  ADD CONSTRAINT `fk_dp_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_dp_penjualan` FOREIGN KEY (`id_penjualan`) REFERENCES `penjualan` (`id_penjualan`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `penjualan`
---
-ALTER TABLE `penjualan`
-  ADD CONSTRAINT `fk_penjualan_pengguna` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE RESTRICT ON UPDATE CASCADE;
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- Rincian transaksi penjualan
+SELECT p.id_penjualan, p.tanggal, u.nama AS pencatat, b.nama_barang, dp.jumlah, dp.harga_satuan, dp.subtotal, p.metode_bayar
+FROM
+    penjualan p
+    JOIN pengguna u ON u.id_pengguna = p.id_pengguna
+    JOIN detail_penjualan dp ON dp.id_penjualan = p.id_penjualan
+    JOIN barang b ON b.id_barang = dp.id_barang
+ORDER BY p.id_penjualan, b.nama_barang;
