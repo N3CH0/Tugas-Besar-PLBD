@@ -21,18 +21,24 @@
                     </div>
                     <a href="index.php?page=barang&aksi=tambah" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Barang</a>
                 </div>
-
                 <?php $status = $_GET['status'] ?? ''; ?>
                 <?php if ($status === 'tambah_sukses'): ?>
-                    <div class="alert-toast success"><i class="fa-solid fa-circle-check"></i> Barang berhasil ditambahkan!</div>
+                    <div class="alert-toast success">
+                        <i class="fa-solid fa-circle-check"></i> Barang berhasil ditambahkan!
+                    </div>
                 <?php elseif ($status === 'edit_sukses'): ?>
-                    <div class="alert-toast success"><i class="fa-solid fa-circle-check"></i> Barang berhasil diubah!</div>
+                    <div class="alert-toast success">
+                        <i class="fa-solid fa-circle-check"></i> Barang berhasil diubah!
+                    </div>
                 <?php elseif ($status === 'hapus_sukses'): ?>
-                    <div class="alert-toast info"><i class="fa-solid fa-trash-can"></i> Barang berhasil dihapus!</div>
+                    <div class="alert-toast info">
+                        <i class="fa-solid fa-trash-can"></i> Barang berhasil dihapus!
+                    </div>
                 <?php elseif ($status === 'hapus_gagal'): ?>
-                    <div class="alert-toast error"><i class="fa-solid fa-circle-exclamation"></i> Gagal menghapus! Barang masih terkait data lain.</div>
+                    <div class="alert-toast error">
+                        <i class="fa-solid fa-circle-exclamation"></i> Gagal menghapus! Barang masih terkait data lain.
+                    </div>
                 <?php endif; ?>
-
                 <div class="card">
                     <div class="table-container">
                         <table>
@@ -53,8 +59,12 @@
                                     <?php foreach ($dataBarang as $i => $b): ?>
                                         <tr>
                                             <td class="number-col"><?= $i + 1 ?></td>
-                                            <td><strong><?= htmlspecialchars($b['nama_barang']) ?></strong></td>
-                                            <td><span class="badge badge-teal"><?= htmlspecialchars($b['nama_kategori']) ?></span></td>
+                                            <td>
+                                                <strong><?= htmlspecialchars($b['nama_barang']) ?></strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-teal"><?= htmlspecialchars($b['nama_kategori']) ?></span>
+                                            </td>
                                             <td>Rp <?= number_format($b['harga_jual'], 0, ',', '.') ?></td>
                                             <td><?= $b['stok'] ?></td>
                                             <td><?= $b['stok_minimum'] ?></td>
@@ -66,8 +76,10 @@
                                                 <?php endif; ?>
                                             </td>
                                             <td class="action-col">
-                                                <a href="index.php?page=barang&aksi=edit&id=<?= $b['id_barang'] ?>" class="btn btn-warning btn-sm"><i class="fa-solid fa-pen"></i></a>
-                                                <a href="index.php?page=barang&aksi=hapus&id=<?= $b['id_barang'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus barang ini?')"><i class="fa-solid fa-trash"></i></a>
+                                                <a href="index.php?page=barang&aksi=edit&id=<?= $b['id_barang'] ?>" class="btn btn-warning btn-sm">
+                                                    <i class="fa-solid fa-pen"></i></a>
+                                                <a href="index.php?page=barang&aksi=hapus&id=<?= $b['id_barang'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus barang ini?')">
+                                                    <i class="fa-solid fa-trash"></i></a>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -93,4 +105,3 @@
         </div>
     </body>
 </html>
-
