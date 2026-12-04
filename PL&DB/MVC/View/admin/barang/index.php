@@ -38,6 +38,10 @@
                     <div class="alert-toast error">
                         <i class="fa-solid fa-circle-exclamation"></i> Gagal menghapus! Barang masih terkait data lain.
                     </div>
+                <?php elseif ($status === 'hapus_terakhir'): ?>
+                    <div class="alert-toast error">
+                        <i class="fa-solid fa-circle-exclamation"></i> Barang terakhir tidak boleh dihapus! Toko harus memiliki minimal satu barang.
+                    </div>
                 <?php endif; ?>
                 <div class="card">
                     <div class="table-container">
@@ -76,10 +80,14 @@
                                                 <?php endif; ?>
                                             </td>
                                             <td class="action-col">
-                                                <a href="index.php?page=barang&aksi=edit&id=<?= $b['id_barang'] ?>" class="btn btn-warning btn-sm">
+                                                <a href="index.php?page=barang&aksi=edit&id=<?= $b['id_barang'] ?>" class="btn btn-warning btn-sm" title="Edit">
                                                     <i class="fa-solid fa-pen"></i></a>
-                                                <a href="index.php?page=barang&aksi=hapus&id=<?= $b['id_barang'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus barang ini?')">
-                                                    <i class="fa-solid fa-trash"></i></a>
+                                                <?php if (count($dataBarang) <= 1): ?>
+                                                    <button type="button" class="btn btn-danger btn-sm" title="Hapus" onclick="alert('Tidak dapat menghapus barang! Ini adalah satu-satunya barang yang tersisa di toko.')"><i class="fa-solid fa-trash"></i></button>
+                                                <?php else: ?>
+                                                    <a href="index.php?page=barang&aksi=hapus&id=<?= $b['id_barang'] ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin hapus barang ini?')">
+                                                        <i class="fa-solid fa-trash"></i></a>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

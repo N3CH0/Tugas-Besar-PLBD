@@ -231,7 +231,7 @@ img { max-width: 100%; }
 .card-header h2 { font-size: 16px; font-weight: 700; }
 
 .stats-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    display: grid; grid-template-columns: repeat(3, 1fr);
     gap: 20px; margin-bottom: 24px;
 }
 .stat-card {
@@ -240,15 +240,31 @@ img { max-width: 100%; }
     border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .stat-card .stat-icon {
-    width: 50px; height: 50px; border-radius: 12px;
+    width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0;
     display: grid; place-items: center; font-size: 20px;
 }
 .stat-icon.blue { background: #e0f7fa; color: var(--primary); }
 .stat-icon.green { background: #d1fae5; color: #059669; }
 .stat-icon.amber { background: #fef3c7; color: #d97706; }
 .stat-icon.red { background: #fee2e2; color: #dc2626; }
-.stat-card .stat-num { font-size: 22px; font-weight: 800; }
-.stat-card .stat-label { font-size: 12px; color: var(--text-muted); }
+.stat-card .stat-num { font-size: 22px; font-weight: 800; color: var(--text-main); }
+.stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.stat-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+}
+.stat-select {
+    appearance: none; -webkit-appearance: none;
+    padding: 5px 26px 5px 10px; font-size: 11px; font-weight: 600;
+    border: 1px solid #bae6fd; border-radius: 8px;
+    background: var(--primary-light) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230c5f73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+    color: var(--primary-dark); cursor: pointer; font-family: inherit;
+    transition: .2s; outline: none;
+}
+.stat-select:hover, .stat-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(14, 116, 144, .12);
+}
 
 .table-container { overflow-x: auto; padding: 20px 24px; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }

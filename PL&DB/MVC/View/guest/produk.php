@@ -101,7 +101,7 @@
         </section>
 
         <footer class="guest-footer">
-            <p>&copy; <?= date('Y') ?> <strong>Toko Ikan Hias</strong> — Semua hak dilindungi.</p>
+            <p>&copy; 2026 <strong>Sultan Taman Ikan</strong> - Semua hak dilindungi <strong>(tidak termasuk manusia)</strong>.</p>
         </footer>
     </body>
 </html>

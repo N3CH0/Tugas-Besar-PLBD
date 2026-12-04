@@ -90,9 +90,7 @@
             </div>
         </section>
         <footer class="guest-footer">
-            <p>&copy; <?= date('Y') ?> 
-            <strong>Sultan Taman Ikan</strong> - Semua hak dilindungi <strong>(tidak termasuk manusia)</strong>.
-            </p>
+            <p>&copy; 2026 <strong>Sultan Taman Ikan</strong> - Semua hak dilindungi <strong>(tidak termasuk manusia)</strong>.</p>
         </footer>
     </body>
 </html>

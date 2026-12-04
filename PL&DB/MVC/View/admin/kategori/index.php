@@ -31,6 +31,8 @@
                     <div class="alert-toast info"><i class="fa-solid fa-trash-can"></i> Kategori berhasil dihapus!</div>
                 <?php elseif ($status === 'hapus_gagal'): ?>
                     <div class="alert-toast error"><i class="fa-solid fa-circle-exclamation"></i> Gagal menghapus! Kategori masih dipakai barang.</div>
+                <?php elseif ($status === 'hapus_terakhir'): ?>
+                    <div class="alert-toast error"><i class="fa-solid fa-circle-exclamation"></i> Kategori terakhir tidak boleh dihapus! Toko harus memiliki minimal satu kategori.</div>
                 <?php endif; ?>
 
                 <div class="card">
@@ -44,8 +46,12 @@
                                             <td class="number-col"><?= $i + 1 ?></td>
                                             <td><strong><?= htmlspecialchars(ucfirst($k['nama_kategori'])) ?></strong></td>
                                             <td class="action-col">
-                                                <a href="index.php?page=kategori&aksi=edit&id=<?= $k['id_kategori'] ?>" class="btn btn-warning btn-sm"><i class="fa-solid fa-pen"></i></a>
-                                                <a href="index.php?page=kategori&aksi=hapus&id=<?= $k['id_kategori'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus kategori ini?')"><i class="fa-solid fa-trash"></i></a>
+                                                <a href="index.php?page=kategori&aksi=edit&id=<?= $k['id_kategori'] ?>" class="btn btn-warning btn-sm" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                                                <?php if (count($dataKategori) <= 1): ?>
+                                                    <button type="button" class="btn btn-danger btn-sm" title="Hapus" onclick="alert('Tidak dapat menghapus kategori! Ini adalah satu-satunya kategori yang tersisa di toko.')"><i class="fa-solid fa-trash"></i></button>
+                                                <?php else: ?>
+                                                    <a href="index.php?page=kategori&aksi=hapus&id=<?= $k['id_kategori'] ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin hapus kategori ini?')"><i class="fa-solid fa-trash"></i></a>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

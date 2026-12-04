@@ -43,8 +43,14 @@ class AdminController
     private function dashboard(): void
     {
         $totalBarang = $this->barang->totalBarang();
-        $totalPenjualan = $this->penjualan->totalPenjualan();
-        $jumlahTransaksi = $this->penjualan->jumlahTransaksi();
+        $totalPenjualan = $this->penjualan->totalPenjualan('semua');
+        $penjualanHariIni = $this->penjualan->totalPenjualan('hari_ini');
+        $penjualanMingguIni = $this->penjualan->totalPenjualan('minggu_ini');
+        $penjualanBulanIni = $this->penjualan->totalPenjualan('bulan_ini');
+        $jumlahTransaksi = $this->penjualan->jumlahTransaksi('semua');
+        $transaksiHariIni = $this->penjualan->jumlahTransaksi('hari_ini');
+        $transaksiMingguIni = $this->penjualan->jumlahTransaksi('minggu_ini');
+        $transaksiBulanIni = $this->penjualan->jumlahTransaksi('bulan_ini');
         $stokMenipis = $this->barang->stokMenipis();
         $penjualanTerbaru = array_slice($this->penjualan->semua(), 0, 5);
         require __DIR__ . '/../View/admin/dashboard/index.php';
@@ -76,6 +82,7 @@ class AdminController
     {
         $pesan = '';
         $dataKategori = $this->kategori->semua();
+        $daftarNamaBarang = array_map(fn($b) => mb_strtolower($b['nama_barang']), $this->barang->semua());
         $dataForm = ['id_kategori' => '', 'nama_barang' => '', 'harga_jual' => '', 'stok' => '', 'stok_minimum' => ''];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -118,6 +125,10 @@ class AdminController
 
         $pesan = '';
         $dataKategori = $this->kategori->semua();
+        $daftarNamaBarangLain = array_values(array_map(
+            fn($b) => mb_strtolower($b['nama_barang']),
+            array_filter($this->barang->semua(), fn($b) => (int) $b['id_barang'] !== $id)
+        ));
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dataForm = [
@@ -137,7 +148,11 @@ class AdminController
                     header('Location: index.php?page=barang&status=edit_sukses');
                     exit;
                 } catch (mysqli_sql_exception $e) {
-                    $pesan = 'Gagal mengubah data.';
+                    if ($e->getCode() === 1062) {
+                        $pesan = 'Nama barang sudah ada! Gunakan nama lain.';
+                    } else {
+                        $pesan = 'Gagal mengubah data.';
+                    }
                 }
             }
         }
@@ -148,6 +163,10 @@ class AdminController
     {
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         if ($id) {
+            if (count($this->barang->semua()) <= 1) {
+                header('Location: index.php?page=barang&status=hapus_terakhir');
+                exit;
+            }
             try {
                 $this->barang->hapus($id);
                 header('Location: index.php?page=barang&status=hapus_sukses');
@@ -212,6 +231,10 @@ class AdminController
         if (!$dataForm) { header('Location: index.php?page=kategori'); exit; }
 
         $pesan = '';
+        $daftarKategoriLain = array_values(array_map(
+            fn($k) => mb_strtolower($k['nama_kategori']),
+            array_filter($this->kategori->semua(), fn($k) => (int) $k['id_kategori'] !== $id)
+        ));
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dataForm['nama_kategori'] = trim($_POST['nama_kategori'] ?? '');
@@ -223,7 +246,11 @@ class AdminController
                     header('Location: index.php?page=kategori&status=edit_sukses');
                     exit;
                 } catch (mysqli_sql_exception $e) {
-                    $pesan = 'Gagal mengubah kategori.';
+                    if ($e->getCode() === 1062) {
+                        $pesan = 'Nama kategori sudah ada! Gunakan nama lain.';
+                    } else {
+                        $pesan = 'Gagal mengubah kategori.';
+                    }
                 }
             }
         }
@@ -234,6 +261,10 @@ class AdminController
     {
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         if ($id) {
+            if (count($this->kategori->semua()) <= 1) {
+                header('Location: index.php?page=kategori&status=hapus_terakhir');
+                exit;
+            }
             try {
                 $this->kategori->hapus($id);
                 header('Location: index.php?page=kategori&status=hapus_sukses');
@@ -277,27 +308,51 @@ class AdminController
             $items = [];
 
             if (isset($_POST['id_barang']) && is_array($_POST['id_barang'])) {
+                $terpilih = [];
                 for ($i = 0; $i < count($_POST['id_barang']); $i++) {
-                    if ($_POST['jumlah'][$i] > 0) {
-                        $barangInfo = $this->barang->cariById((int) $_POST['id_barang'][$i]);
+                    $idBarang = (int) $_POST['id_barang'][$i];
+                    $jumlah = (int) ($_POST['jumlah'][$i] ?? 0);
+                    if ($idBarang > 0 && $jumlah > 0) {
+                        if (isset($terpilih[$idBarang])) {
+                            $pesan = 'Barang tidak boleh duplikat dalam satu transaksi.';
+                            break;
+                        }
+                        $terpilih[$idBarang] = true;
+                        $barangInfo = $this->barang->cariById($idBarang);
+                        if (!$barangInfo) {
+                            $pesan = 'Barang tidak ditemukan.';
+                            break;
+                        }
+                        if ($jumlah > (int) $barangInfo['stok']) {
+                            $pesan = 'Jumlah "' . $barangInfo['nama_barang'] . '" melebihi stok tersedia (' . $barangInfo['stok'] . ').';
+                            break;
+                        }
                         $items[] = [
-                            'id_barang' => (int) $_POST['id_barang'][$i],
-                            'jumlah' => (int) $_POST['jumlah'][$i],
+                            'id_barang' => $idBarang,
+                            'jumlah' => $jumlah,
                             'harga_satuan' => (float) $barangInfo['harga_jual'],
                         ];
                     }
                 }
             }
 
-            if (empty($items)) {
+            if ($pesan !== '') {
+                // Tampilkan pesan validasi
+            } elseif (empty($items)) {
                 $pesan = 'Pilih minimal satu barang.';
             } else {
                 try {
                     $this->penjualan->tambah($_SESSION['user_id'], $metode_bayar, $items);
                     header('Location: index.php?page=penjualan&status=tambah_sukses');
                     exit;
+                } catch (mysqli_sql_exception $e) {
+                    if ($e->getCode() === 1062) {
+                        $pesan = 'Barang tidak boleh duplikat dalam satu transaksi.';
+                    } else {
+                        $pesan = 'Gagal menyimpan penjualan. Periksa kembali stok dan data barang.';
+                    }
                 } catch (Exception $e) {
-                    $pesan = 'Gagal menyimpan penjualan: ' . $e->getMessage();
+                    $pesan = 'Gagal menyimpan penjualan.';
                 }
             }
         }

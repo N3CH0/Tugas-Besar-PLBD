@@ -27,7 +27,7 @@
                         <?php if ($pesan): ?>
                             <div class="alert-toast error"><i class="fa-solid fa-circle-exclamation"></i> <?= htmlspecialchars($pesan) ?></div>
                         <?php endif; ?>
-                        <form action="index.php?page=barang&aksi=tambah" method="post">
+                        <form action="index.php?page=barang&aksi=tambah" method="post" onsubmit="return validasiTambahBarang()">
                             <div class="form-group">
                                 <label for="nama_barang">Nama Barang</label>
                                 <div class="input-group">
@@ -78,5 +78,20 @@
                 </div>
             </main>
         </div>
+        <script>
+            const daftarNamaBarang = <?= json_encode($daftarNamaBarang ?? []) ?>;
+            function validasiTambahBarang() {
+                const nama = document.getElementById('nama_barang').value.trim().toLowerCase();
+                if (!nama) {
+                    alert('Nama barang tidak boleh kosong!');
+                    return false;
+                }
+                if (daftarNamaBarang.includes(nama)) {
+                    alert('Nama barang sudah ada! Gunakan nama barang yang berbeda.');
+                    return false;
+                }
+                return true;
+            }
+        </script>
     </body>
 </html>

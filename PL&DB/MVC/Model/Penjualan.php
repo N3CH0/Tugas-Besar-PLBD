@@ -113,15 +113,27 @@ class Penjualan
         return $ok;
     }
 
-    public function totalPenjualan(): float
+    private function periodeWhere(string $periode): string
     {
-        $result = $this->conn->query('SELECT COALESCE(SUM(total), 0) as total FROM penjualan');
+        return match ($periode) {
+            'hari_ini' => 'WHERE DATE(tanggal) = CURDATE()',
+            'minggu_ini' => 'WHERE YEARWEEK(tanggal, 1) = YEARWEEK(CURDATE(), 1)',
+            'bulan_ini' => 'WHERE YEAR(tanggal) = YEAR(CURDATE()) AND MONTH(tanggal) = MONTH(CURDATE())',
+            default => '',
+        };
+    }
+
+    public function totalPenjualan(string $periode = 'semua'): float
+    {
+        $where = $this->periodeWhere($periode);
+        $result = $this->conn->query("SELECT COALESCE(SUM(total), 0) as total FROM penjualan $where");
         return (float) $result->fetch_assoc()['total'];
     }
 
-    public function jumlahTransaksi(): int
+    public function jumlahTransaksi(string $periode = 'semua'): int
     {
-        $result = $this->conn->query('SELECT COUNT(*) as total FROM penjualan');
+        $where = $this->periodeWhere($periode);
+        $result = $this->conn->query("SELECT COUNT(*) as total FROM penjualan $where");
         return (int) $result->fetch_assoc()['total'];
     }
 }

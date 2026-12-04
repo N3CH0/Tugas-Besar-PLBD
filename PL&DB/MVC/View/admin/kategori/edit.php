@@ -27,7 +27,7 @@
                         <?php if ($pesan): ?>
                             <div class="alert-toast error"><i class="fa-solid fa-circle-exclamation"></i> <?= htmlspecialchars($pesan) ?></div>
                         <?php endif; ?>
-                        <form action="index.php?page=kategori&aksi=edit&id=<?= $dataForm['id_kategori'] ?>" method="post">
+                        <form action="index.php?page=kategori&aksi=edit&id=<?= $dataForm['id_kategori'] ?>" method="post" onsubmit="return validasiEditKategori()">
                             <div class="form-group">
                                 <label for="nama_kategori">Nama Kategori</label>
                                 <div class="input-group">
@@ -44,6 +44,21 @@
                 </div>
             </main>
         </div>
+        <script>
+            const kategoriLain = <?= json_encode($daftarKategoriLain ?? []) ?>;
+            function validasiEditKategori() {
+                const nama = document.getElementById('nama_kategori').value.trim().toLowerCase();
+                if (!nama) {
+                    alert('Nama kategori tidak boleh kosong!');
+                    return false;
+                }
+                if (kategoriLain.includes(nama)) {
+                    alert('Nama kategori sudah ada! Gunakan nama kategori yang berbeda.');
+                    return false;
+                }
+                return true;
+            }
+        </script>
     </body>
 </html>
 

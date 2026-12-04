@@ -26,7 +26,7 @@
                         <?php if ($pesan): ?>
                             <div class="alert-toast error"><i class="fa-solid fa-circle-exclamation"></i> <?= htmlspecialchars($pesan) ?></div>
                         <?php endif; ?>
-                        <form action="index.php?page=penjualan&aksi=tambah" method="post">
+                        <form action="index.php?page=penjualan&aksi=tambah" method="post" onsubmit="return validasiTransaksi()">
                             <div class="form-group">
                                 <label for="metode_bayar">Metode Pembayaran</label>
                                 <div class="input-group">
@@ -44,7 +44,7 @@
                                 <div id="item-list">
                                     <div class="item-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: end;">
                                         <div style="flex: 2;">
-                                            <select name="id_barang[]" class="form-control" style="padding-left: 14px;" required onchange="updateHarga(this)">
+                                            <select name="id_barang[]" class="form-control" style="padding-left: 14px;" required onchange="cekDuplikatBarang(this)">
                                                 <option value="">-- Pilih Barang --</option>
                                                 <?php foreach ($dataBarang as $b): ?>
                                                     <option value="<?= $b['id_barang'] ?>" data-harga="<?= $b['harga_jual'] ?>" data-stok="<?= $b['stok'] ?>">
@@ -56,7 +56,7 @@
                                         <div style="flex: 1;">
                                             <input type="number" name="jumlah[]" class="form-control" style="padding-left: 14px;" placeholder="Jumlah" min="1" value="1" required>
                                         </div>
-                                        <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.item-row').remove()" style="height: 42px;">&times;</button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="hapusItem(this)" style="height: 42px;">&times;</button>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="addItem()" style="margin-top: 8px;">
@@ -81,6 +81,59 @@
                 clone.querySelector('select').value = '';
                 clone.querySelector('input[type="number"]').value = '1';
                 list.appendChild(clone);
+            }
+
+            function hapusItem(btn) {
+                const rows = document.querySelectorAll('#item-list .item-row');
+                if (rows.length <= 1) {
+                    alert('Minimal harus ada 1 baris barang dalam transaksi.');
+                    return;
+                }
+                btn.closest('.item-row').remove();
+            }
+
+            function cekDuplikatBarang(selectEl) {
+                const val = selectEl.value;
+                if (!val) return;
+                const selects = document.querySelectorAll('#item-list select[name="id_barang[]"]');
+                let count = 0;
+                selects.forEach(s => {
+                    if (s.value === val) count++;
+                });
+                if (count > 1) {
+                    alert('Tidak dapat memilih barang yang sama (duplikat) dalam satu transaksi! Silakan ubah jumlah pada baris yang sudah ada.');
+                    selectEl.value = '';
+                }
+            }
+
+            function validasiTransaksi() {
+                const rows = document.querySelectorAll('#item-list .item-row');
+                const terpilih = new Set();
+
+                for (const row of rows) {
+                    const select = row.querySelector('select[name="id_barang[]"]');
+                    const inputJumlah = row.querySelector('input[name="jumlah[]"]');
+                    const idBarang = select.value;
+                    const jumlah = parseInt(inputJumlah.value, 10) || 0;
+
+                    if (!idBarang) {
+                        alert('Silakan pilih barang terlebih dahulu.');
+                        return false;
+                    }
+                    if (terpilih.has(idBarang)) {
+                        alert('Tidak dapat memilih barang yang sama (duplikat) dalam satu transaksi! Silakan ubah jumlah pada baris yang sudah ada.');
+                        return false;
+                    }
+                    terpilih.add(idBarang);
+
+                    const opt = select.options[select.selectedIndex];
+                    const stok = parseInt(opt.dataset.stok, 10) || 0;
+                    if (jumlah > stok) {
+                        alert('Jumlah melebihi stok yang tersedia (Stok: ' + stok + ').');
+                        return false;
+                    }
+                }
+                return true;
             }
         </script>
     </body>
