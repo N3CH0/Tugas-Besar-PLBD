@@ -22,6 +22,28 @@
                     </div>
                 </div>
 
+                <div class="filter-bar">
+                    <div class="preset-group">
+                        <?php
+                        $presets = [
+                            'semua' => 'Semua',
+                            'hari_ini' => 'Hari Ini',
+                        ];
+                        foreach ($presets as $key => $label):
+                        ?>
+                            <a href="index.php?page=dashboard&preset=<?= $key ?>" class="preset-btn <?= $preset === $key ? 'active' : '' ?>"><?= $label ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <form action="index.php" method="get" class="date-range-form" onsubmit="return validasiRentangTanggal()">
+                        <input type="hidden" name="page" value="dashboard">
+                        <input type="hidden" name="preset" value="custom">
+                        <input type="date" id="dari" name="dari" class="date-input" value="<?= htmlspecialchars($dari) ?>" title="Dari tanggal">
+                        <span class="date-sep">s/d</span>
+                        <input type="date" id="sampai" name="sampai" class="date-input" value="<?= htmlspecialchars($sampai) ?>" title="Sampai tanggal">
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-filter"></i> Terapkan</button>
+                    </form>
+                </div>
+
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-icon blue"><i class="fa-solid fa-box"></i></div>
@@ -32,32 +54,16 @@
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon green"><i class="fa-solid fa-cash-register"></i></div>
-                        <div class="stat-info" style="flex: 1; min-width: 0;">
-                            <div class="stat-top">
-                                <div class="stat-num" id="nilai-transaksi"><?= $jumlahTransaksi ?></div>
-                                <select id="filter-transaksi" class="stat-select" onchange="gantiPeriode('transaksi', this.value)">
-                                    <option value="semua" selected>Keseluruhan</option>
-                                    <option value="hari_ini">Hari Ini</option>
-                                    <option value="minggu_ini">Minggu Ini</option>
-                                    <option value="bulan_ini">Bulan Ini</option>
-                                </select>
-                            </div>
-                            <div class="stat-label" id="label-transaksi">Total Transaksi (Keseluruhan)</div>
+                        <div class="stat-info">
+                            <div class="stat-num"><?= $jumlahTransaksi ?></div>
+                            <div class="stat-label">Total Transaksi (<?= htmlspecialchars($labelPeriode) ?>)</div>
                         </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon amber"><i class="fa-solid fa-coins"></i></div>
-                        <div class="stat-info" style="flex: 1; min-width: 0;">
-                            <div class="stat-top">
-                                <div class="stat-num" id="nilai-penjualan">Rp <?= number_format($totalPenjualan, 0, ',', '.') ?></div>
-                                <select id="filter-penjualan" class="stat-select" onchange="gantiPeriode('penjualan', this.value)">
-                                    <option value="semua" selected>Keseluruhan</option>
-                                    <option value="hari_ini">Hari Ini</option>
-                                    <option value="minggu_ini">Minggu Ini</option>
-                                    <option value="bulan_ini">Bulan Ini</option>
-                                </select>
-                            </div>
-                            <div class="stat-label" id="label-penjualan">Total Penjualan (Keseluruhan)</div>
+                        <div class="stat-info">
+                            <div class="stat-num">Rp <?= number_format($totalPenjualan, 0, ',', '.') ?></div>
+                            <div class="stat-label">Total Penjualan (<?= htmlspecialchars($labelPeriode) ?>)</div>
                         </div>
                     </div>
                 </div>
@@ -117,26 +123,18 @@
             </main>
         </div>
         <script>
-            const dataStatPeriode = {
-                transaksi: {
-                    semua: { nilai: <?= json_encode((string) $jumlahTransaksi) ?>, label: 'Total Transaksi (Keseluruhan)' },
-                    hari_ini: { nilai: <?= json_encode((string) $transaksiHariIni) ?>, label: 'Transaksi Hari Ini' },
-                    minggu_ini: { nilai: <?= json_encode((string) $transaksiMingguIni) ?>, label: 'Transaksi Minggu Ini' },
-                    bulan_ini: { nilai: <?= json_encode((string) $transaksiBulanIni) ?>, label: 'Transaksi Bulan Ini' }
-                },
-                penjualan: {
-                    semua: { nilai: <?= json_encode('Rp ' . number_format($totalPenjualan, 0, ',', '.')) ?>, label: 'Total Penjualan (Keseluruhan)' },
-                    hari_ini: { nilai: <?= json_encode('Rp ' . number_format($penjualanHariIni, 0, ',', '.')) ?>, label: 'Penjualan Hari Ini' },
-                    minggu_ini: { nilai: <?= json_encode('Rp ' . number_format($penjualanMingguIni, 0, ',', '.')) ?>, label: 'Penjualan Minggu Ini' },
-                    bulan_ini: { nilai: <?= json_encode('Rp ' . number_format($penjualanBulanIni, 0, ',', '.')) ?>, label: 'Penjualan Bulan Ini' }
+            function validasiRentangTanggal() {
+                const dari = document.getElementById('dari').value;
+                const sampai = document.getElementById('sampai').value;
+                if (!dari && !sampai) {
+                    alert('Silakan pilih minimal satu tanggal (Dari atau Sampai).');
+                    return false;
                 }
-            };
-
-            function gantiPeriode(tipe, periode) {
-                const item = dataStatPeriode[tipe]?.[periode] || dataStatPeriode[tipe]?.semua;
-                if (!item) return;
-                document.getElementById('nilai-' + tipe).textContent = item.nilai;
-                document.getElementById('label-' + tipe).textContent = item.label;
+                if (dari && sampai && dari > sampai) {
+                    alert('Tanggal "Dari" tidak boleh lebih besar dari tanggal "Sampai"!');
+                    return false;
+                }
+                return true;
             }
         </script>
     </body>

@@ -42,15 +42,47 @@ class AdminController
 
     private function dashboard(): void
     {
+        $preset = $_GET['preset'] ?? '';
+        $dari = trim($_GET['dari'] ?? '');
+        $sampai = trim($_GET['sampai'] ?? '');
+
+        $isValidDate = static fn(string $d): bool => (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $d);
+        if (!$isValidDate($dari)) $dari = '';
+        if (!$isValidDate($sampai)) $sampai = '';
+
+        $today = new DateTimeImmutable('today');
+        $labelPeriode = 'Keseluruhan';
+
+        if ($preset !== '' && $preset !== 'custom') {
+            switch ($preset) {
+                case 'hari_ini':
+                    $dari = $today->format('Y-m-d');
+                    $sampai = $dari;
+                    $labelPeriode = 'Hari Ini';
+                    break;
+                default:
+                    $preset = 'semua';
+                    $dari = '';
+                    $sampai = '';
+                    $labelPeriode = 'Keseluruhan';
+                    break;
+            }
+        } elseif ($dari !== '' || $sampai !== '') {
+            $preset = 'custom';
+            if ($dari !== '' && $sampai !== '' && $dari > $sampai) {
+                [$dari, $sampai] = [$sampai, $dari];
+            }
+            $fmtDari = $dari !== '' ? date('d M Y', strtotime($dari)) : '...';
+            $fmtSampai = $sampai !== '' ? date('d M Y', strtotime($sampai)) : '...';
+            $labelPeriode = "$fmtDari - $fmtSampai";
+        } else {
+            $preset = 'semua';
+        }
+
         $totalBarang = $this->barang->totalBarang();
-        $totalPenjualan = $this->penjualan->totalPenjualan('semua');
-        $penjualanHariIni = $this->penjualan->totalPenjualan('hari_ini');
-        $penjualanMingguIni = $this->penjualan->totalPenjualan('minggu_ini');
-        $penjualanBulanIni = $this->penjualan->totalPenjualan('bulan_ini');
-        $jumlahTransaksi = $this->penjualan->jumlahTransaksi('semua');
-        $transaksiHariIni = $this->penjualan->jumlahTransaksi('hari_ini');
-        $transaksiMingguIni = $this->penjualan->jumlahTransaksi('minggu_ini');
-        $transaksiBulanIni = $this->penjualan->jumlahTransaksi('bulan_ini');
+        $ringkasan = $this->penjualan->ringkasanRentang($dari, $sampai);
+        $totalPenjualan = $ringkasan['total_penjualan'];
+        $jumlahTransaksi = $ringkasan['jumlah_transaksi'];
         $stokMenipis = $this->barang->stokMenipis();
         $penjualanTerbaru = array_slice($this->penjualan->semua(), 0, 5);
         require __DIR__ . '/../View/admin/dashboard/index.php';

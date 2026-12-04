@@ -113,27 +113,49 @@ class Penjualan
         return $ok;
     }
 
-    private function periodeWhere(string $periode): string
+    public function ringkasanRentang(?string $dari = null, ?string $sampai = null): array
     {
-        return match ($periode) {
-            'hari_ini' => 'WHERE DATE(tanggal) = CURDATE()',
-            'minggu_ini' => 'WHERE YEARWEEK(tanggal, 1) = YEARWEEK(CURDATE(), 1)',
-            'bulan_ini' => 'WHERE YEAR(tanggal) = YEAR(CURDATE()) AND MONTH(tanggal) = MONTH(CURDATE())',
-            default => '',
-        };
+        $conditions = [];
+        $types = '';
+        $params = [];
+
+        if ($dari !== null && $dari !== '') {
+            $conditions[] = 'DATE(tanggal) >= ?';
+            $types .= 's';
+            $params[] = $dari;
+        }
+        if ($sampai !== null && $sampai !== '') {
+            $conditions[] = 'DATE(tanggal) <= ?';
+            $types .= 's';
+            $params[] = $sampai;
+        }
+
+        $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $sql = "SELECT COUNT(*) AS jumlah_transaksi, COALESCE(SUM(total), 0) AS total_penjualan FROM penjualan $where";
+
+        $stmt = $this->conn->prepare($sql);
+        if ($types !== '') {
+            $stmt->bind_param($types, ...$params);
+        }
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        return [
+            'jumlah_transaksi' => (int) ($row['jumlah_transaksi'] ?? 0),
+            'total_penjualan' => (float) ($row['total_penjualan'] ?? 0),
+        ];
     }
 
-    public function totalPenjualan(string $periode = 'semua'): float
+    public function totalPenjualan(): float
     {
-        $where = $this->periodeWhere($periode);
-        $result = $this->conn->query("SELECT COALESCE(SUM(total), 0) as total FROM penjualan $where");
+        $result = $this->conn->query('SELECT COALESCE(SUM(total), 0) as total FROM penjualan');
         return (float) $result->fetch_assoc()['total'];
     }
 
-    public function jumlahTransaksi(string $periode = 'semua'): int
+    public function jumlahTransaksi(): int
     {
-        $where = $this->periodeWhere($periode);
-        $result = $this->conn->query("SELECT COUNT(*) as total FROM penjualan $where");
+        $result = $this->conn->query('SELECT COUNT(*) as total FROM penjualan');
         return (int) $result->fetch_assoc()['total'];
     }
 }
