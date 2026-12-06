@@ -66,6 +66,29 @@
                             <div class="stat-label">Total Penjualan (<?= htmlspecialchars($labelPeriode) ?>)</div>
                         </div>
                     </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-num">Rp <?= number_format($totalPengeluaran, 0, ',', '.') ?></div>
+                            <div class="stat-label">Pengeluaran (<?= htmlspecialchars($labelPeriode) ?>)</div>
+                        </div>
+                    </div>
+                    <?php
+                    $isRugi = $labaRugi < 0;
+                    $teksLabaRugi = ($isRugi ? '-Rp ' : 'Rp ') . number_format(abs($labaRugi), 0, ',', '.');
+                    $judulLabaRugi = $isRugi ? 'Rugi' : ($labaRugi > 0 ? 'Laba' : 'Laba / Rugi');
+                    $kelasIkonLabaRugi = $isRugi ? 'red' : ($labaRugi > 0 ? 'green' : 'blue');
+                    $kelasAngkaLabaRugi = $isRugi ? 'text-danger' : ($labaRugi > 0 ? 'text-success' : '');
+                    ?>
+                    <div class="stat-card">
+                        <div class="stat-icon <?= $kelasIkonLabaRugi ?>">
+                            <i class="fa-solid <?= $isRugi ? 'fa-arrow-trend-down' : 'fa-arrow-trend-up' ?>"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-num <?= $kelasAngkaLabaRugi ?>"><?= $teksLabaRugi ?></div>
+                            <div class="stat-label"><?= $judulLabaRugi ?> (<?= htmlspecialchars($labelPeriode) ?>)</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="card" style="margin-bottom: 24px;">

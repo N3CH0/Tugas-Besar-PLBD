@@ -1,0 +1,16 @@
+[
+    {
+        "id_pengeluaran": 1,
+        "tanggal": "2026-10-12",
+        "keterangan": "Restok Ikan & Pakan",
+        "nominal": 50000,
+        "pencatat": "Azhar Maulani"
+    },
+    {
+        "id_pengeluaran": 2,
+        "tanggal": "2026-10-12",
+        "keterangan": "Listrik & Perawatan Aquarium",
+        "nominal": 30000,
+        "pencatat": "Azhar Maulani"
+    }
+]

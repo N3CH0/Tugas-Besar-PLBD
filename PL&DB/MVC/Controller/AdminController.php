@@ -10,6 +10,7 @@ class AdminController
     private Kategori $kategori;
     private Penjualan $penjualan;
     private Pengguna $pengguna;
+    private string $filePengeluaran;
 
     public function __construct()
     {
@@ -17,6 +18,7 @@ class AdminController
         $this->kategori = new Kategori();
         $this->penjualan = new Penjualan();
         $this->pengguna = new Pengguna();
+        $this->filePengeluaran = __DIR__ . '/../pengeluaran.json';
     }
 
     public function jalankan(string $page): void
@@ -30,6 +32,9 @@ class AdminController
                 break;
             case 'penjualan':
                 $this->penjualan();
+                break;
+            case 'pengeluaran':
+                $this->pengeluaran();
                 break;
             case 'karyawan':
                 $this->karyawan();
@@ -83,6 +88,8 @@ class AdminController
         $ringkasan = $this->penjualan->ringkasanRentang($dari, $sampai);
         $totalPenjualan = $ringkasan['total_penjualan'];
         $jumlahTransaksi = $ringkasan['jumlah_transaksi'];
+        $totalPengeluaran = $this->hitungTotalPengeluaranRentang($this->bacaPengeluaran(), $dari, $sampai);
+        $labaRugi = $totalPenjualan - $totalPengeluaran;
         $stokMenipis = $this->barang->stokMenipis();
         $penjualanTerbaru = array_slice($this->penjualan->semua(), 0, 5);
         require __DIR__ . '/../View/admin/dashboard/index.php';
@@ -412,6 +419,182 @@ class AdminController
             exit;
         }
         header('Location: index.php?page=penjualan');
+        exit;
+    }
+
+    private function bacaPengeluaran(): array
+    {
+        if (!file_exists($this->filePengeluaran)) {
+            return [];
+        }
+        $json = file_get_contents($this->filePengeluaran);
+        $data = json_decode($json ?: '[]', true);
+        if (!is_array($data)) {
+            return [];
+        }
+        usort($data, static function (array $a, array $b): int {
+            $cmp = strcmp((string) ($b['tanggal'] ?? ''), (string) ($a['tanggal'] ?? ''));
+            if ($cmp !== 0) {
+                return $cmp;
+            }
+            return ((int) ($b['id_pengeluaran'] ?? 0)) <=> ((int) ($a['id_pengeluaran'] ?? 0));
+        });
+        return $data;
+    }
+
+    private function simpanPengeluaran(array $data): void
+    {
+        file_put_contents(
+            $this->filePengeluaran,
+            json_encode(array_values($data), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
+        );
+    }
+
+    private function hitungTotalPengeluaranRentang(array $daftarPengeluaran, string $dari, string $sampai): float
+    {
+        $total = 0.0;
+        foreach ($daftarPengeluaran as $item) {
+            $tgl = substr((string) ($item['tanggal'] ?? ''), 0, 10);
+            if ($dari !== '' && $tgl < $dari) {
+                continue;
+            }
+            if ($sampai !== '' && $tgl > $sampai) {
+                continue;
+            }
+            $total += (float) ($item['nominal'] ?? 0);
+        }
+        return $total;
+    }
+
+    private function pengeluaran(): void
+    {
+        $aksi = $_GET['aksi'] ?? 'index';
+
+        switch ($aksi) {
+            case 'tambah':
+                $this->pengeluaranTambah();
+                break;
+            case 'edit':
+                $this->pengeluaranEdit();
+                break;
+            case 'hapus':
+                $this->pengeluaranHapus();
+                break;
+            default:
+                $dataPengeluaran = $this->bacaPengeluaran();
+                require __DIR__ . '/../View/admin/pengeluaran/index.php';
+                break;
+        }
+    }
+
+    private function ambilDanValidasiPengeluaran(?int $id = null): array
+    {
+        $data = [
+            'tanggal' => trim($_POST['tanggal'] ?? ''),
+            'keterangan' => trim($_POST['keterangan'] ?? ''),
+            'nominal' => (float) ($_POST['nominal'] ?? 0),
+        ];
+        if ($id !== null) {
+            $data['id_pengeluaran'] = $id;
+        }
+
+        $pesan = '';
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['tanggal'])) {
+            $pesan = 'Tanggal pengeluaran tidak valid.';
+        } elseif ($data['keterangan'] === '') {
+            $pesan = 'Keterangan pengeluaran wajib diisi.';
+        } elseif ($data['nominal'] <= 0) {
+            $pesan = 'Nominal pengeluaran harus lebih dari 0.';
+        }
+
+        return [$data, $pesan];
+    }
+
+    private function pengeluaranTambah(): void
+    {
+        $pesan = '';
+        $dataForm = [
+            'tanggal' => date('Y-m-d'),
+            'keterangan' => '',
+            'nominal' => '',
+        ];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            [$dataForm, $pesan] = $this->ambilDanValidasiPengeluaran();
+
+            if ($pesan === '') {
+                $daftar = $this->bacaPengeluaran();
+                $maxId = 0;
+                foreach ($daftar as $row) {
+                    $maxId = max($maxId, (int) ($row['id_pengeluaran'] ?? 0));
+                }
+                $daftar[] = [
+                    'id_pengeluaran' => $maxId + 1,
+                    'tanggal' => $dataForm['tanggal'],
+                    'keterangan' => $dataForm['keterangan'],
+                    'nominal' => $dataForm['nominal'],
+                    'pencatat' => $_SESSION['user_nama'] ?? 'Admin',
+                ];
+                $this->simpanPengeluaran($daftar);
+                header('Location: index.php?page=pengeluaran&status=tambah_sukses');
+                exit;
+            }
+        }
+        require __DIR__ . '/../View/admin/pengeluaran/tambah.php';
+    }
+
+    private function pengeluaranEdit(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if (!$id) { header('Location: index.php?page=pengeluaran'); exit; }
+
+        $daftar = $this->bacaPengeluaran();
+        $indexTarget = null;
+        foreach ($daftar as $idx => $item) {
+            if ((int) ($item['id_pengeluaran'] ?? 0) === $id) {
+                $indexTarget = $idx;
+                break;
+            }
+        }
+        if ($indexTarget === null) { header('Location: index.php?page=pengeluaran'); exit; }
+
+        $pesan = '';
+        $row = $daftar[$indexTarget];
+        $dataForm = [
+            'id_pengeluaran' => $id,
+            'tanggal' => substr((string) ($row['tanggal'] ?? date('Y-m-d')), 0, 10),
+            'keterangan' => (string) ($row['keterangan'] ?? ''),
+            'nominal' => (float) ($row['nominal'] ?? 0),
+        ];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            [$dataForm, $pesan] = $this->ambilDanValidasiPengeluaran($id);
+
+            if ($pesan === '') {
+                $daftar[$indexTarget]['tanggal'] = $dataForm['tanggal'];
+                $daftar[$indexTarget]['keterangan'] = $dataForm['keterangan'];
+                $daftar[$indexTarget]['nominal'] = $dataForm['nominal'];
+                $this->simpanPengeluaran($daftar);
+                header('Location: index.php?page=pengeluaran&status=edit_sukses');
+                exit;
+            }
+        }
+        require __DIR__ . '/../View/admin/pengeluaran/edit.php';
+    }
+
+    private function pengeluaranHapus(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if ($id) {
+            $daftar = array_filter(
+                $this->bacaPengeluaran(),
+                static fn(array $item): bool => (int) ($item['id_pengeluaran'] ?? 0) !== $id
+            );
+            $this->simpanPengeluaran($daftar);
+            header('Location: index.php?page=pengeluaran&status=hapus_sukses');
+            exit;
+        }
+        header('Location: index.php?page=pengeluaran');
         exit;
     }
 
