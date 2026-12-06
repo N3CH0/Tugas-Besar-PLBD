@@ -10,7 +10,7 @@
 # Sultan Taman Ikan
 
 **Aplikasi Web Katalog & Manajemen Toko Ikan Hias berbasis PHP Native MVC.**  
-Dibangun tanpa framework — memadukan etalase publik responsif, kasir transaksi atomik, pemantauan stok kritis, dan kontrol akses berbasis peran.
+Dibangun tanpa framework - memadukan etalase publik responsif, kasir transaksi atomik, pemantauan stok kritis, dan kontrol akses berbasis peran.
 
 <br/>
 
@@ -36,8 +36,8 @@ Dibangun tanpa framework — memadukan etalase publik responsif, kasir transaksi
 
 Sistem ini memisahkan alur pengguna ke dalam dua portal terintegrasi melalui satu pintu masuk (**Front Controller**):
 
-- **Etalase Pengunjung (*Guest Storefront*)** — Menampilkan koleksi ikan hias, pakan, perlengkapan akuarium, aksesoris, dan obat ikan secara real-time dengan filter kategori interaktif, indikator status stok otomatis, serta deteksi foto produk dinamis tanpa menyimpan path gambar di database.
-- **Panel Operasional (*Admin & Kasir*)** — Menyediakan dashboard ringkasan penjualan berbasis rentang tanggal, peringatan stok menipis otomatis, manajemen inventaris & kategori, pencatatan transaksi multi-item dengan **Database Transaction atomik**, serta pengelolaan akun karyawan khusus peran pemilik.
+- **Etalase Pengunjung (*Guest Storefront*)** - Menampilkan koleksi ikan hias, pakan, perlengkapan akuarium, aksesoris, dan obat ikan secara real-time dengan filter kategori interaktif, indikator status stok otomatis, serta deteksi foto produk dinamis tanpa menyimpan path gambar di database.
+- **Panel Operasional (*Admin & Kasir*)** - Menyediakan dashboard ringkasan penjualan berbasis rentang tanggal, peringatan stok menipis otomatis, manajemen inventaris & kategori, pencatatan transaksi multi-item dengan **Database Transaction atomik**, serta pengelolaan akun karyawan khusus peran pemilik.
 
 ```text
 http://localhost/Tugas-Besar-PLBD/PL&DB/MVC/index.php
@@ -175,7 +175,7 @@ Seluruh foto produk di bawah ini berasal langsung dari aset aplikasi pada direkt
 
 <br/>
 
-### 1 — Siapkan Direktori Proyek
+### 1. Siapkan Direktori Proyek
 
 Letakkan repositori ke direktori root web server lokal (misalnya `C:\laragon\www\Tugas-Besar-PLBD` atau `htdocs/Tugas-Besar-PLBD`):
 
@@ -185,7 +185,7 @@ git clone https://github.com/N3CH0/Tugas-Besar-PLBD.git
 
 <br/>
 
-### 2 — Impor Basis Data & Verifikasi Koneksi
+### 2. Impor Basis Data & Verifikasi Koneksi
 
 Impor berkas [db_toko_ikan.sql](PL%26DB/Data%20Base/db_toko_ikan.sql) melalui **phpMyAdmin**, **HeidiSQL**, atau terminal MySQL. Skrip ini otomatis membuat database `db_toko_ikan`, 5 tabel relasional, constraint integritas, dan data awal toko.
 
@@ -207,7 +207,7 @@ $conn = mysqli_connect($host, $user, $pass, $db);
 
 <br/>
 
-### 3 — Jalankan Aplikasi & Login Panel Admin
+### 3. Jalankan Aplikasi & Login Panel Admin
 
 Buka alamat aplikasi di browser:
 
@@ -252,7 +252,7 @@ index.php?page=produk                      # Katalog lengkap semua kategori
 index.php?page=produk&kategori={id}        # Filter katalog berdasarkan kategori
 index.php?page=login                       # Halaman autentikasi panel admin
 
-# Panel Admin & Kasir (AdminController — wajib login sesi)
+# Panel Admin & Kasir (AdminController - wajib login sesi)
 index.php?page=dashboard                   # Ringkasan toko, stok menipis, 5 penjualan terbaru
 index.php?page=dashboard&preset=hari_ini   # Filter statistik transaksi hari ini
 index.php?page=dashboard&dari=...&sampai=. # Filter rentang tanggal kustom (YYYY-MM-DD)
@@ -367,7 +367,7 @@ Selain DDL dan data awal, `db_toko_ikan.sql` juga memuat 4 query analitik siap p
 <br/>
 
 Repositori ini turut menyimpan rancangan visual dan dokumen bedah kode:
-- **ERD Konseptual Awal (Chen)**: [PL&DB/ERD Chen Toko Ikan.jpg](PL%26DB/ERD%20Chen%20Toko%20Ikan.jpg) — diagram konseptual tahap perancangan (mencakup entitas tambahan seperti `PEMASOK`, `PEMBELIAN`, dan `IKAN_MATI` sebelum disederhanakan menjadi 5 tabel inti pada `db_toko_ikan.sql`).
+- **ERD Konseptual Awal (Chen)**: [PL&DB/ERD Chen Toko Ikan.jpg](PL%26DB/ERD%20Chen%20Toko%20Ikan.jpg) - diagram konseptual tahap perancangan (mencakup entitas tambahan seperti `PEMASOK`, `PEMBELIAN`, dan `IKAN_MATI` sebelum disederhanakan menjadi 5 tabel inti pada `db_toko_ikan.sql`).
 - **Diagram Sumber (`.drawio`)**: [ERD CHEN FINAL.drawio](ERD%20CHEN%20FINAL.drawio) · [class_diagram.drawio](class_diagram.drawio) · [Diagram Alir.drawio](Diagram%20Alir.drawio)
 - **Panduan Presentasi Kode (`.docx`)**: [PL&DB/Penjelasan_Presentasi_MVC_Toko_Ikan.docx](PL%26DB/Penjelasan_Presentasi_MVC_Toko_Ikan.docx)
 
@@ -435,10 +435,10 @@ flowchart LR
 ```
 
 **Prinsip Utama Desain:**
-1. **Satu Pintu Masuk (*Front Controller*)** — Pemeriksaan `session_start()`, whitelist halaman, dan proteksi rute admin terpusat di `index.php`.
-2. **Pemisahan Tanggung Jawab MVC** — Query SQL hanya berada di folder `Model/`, validasi & kontrol akses di `Controller/`, dan rendering HTML/CSS/JS di `View/`.
-3. **Deteksi Foto Tanpa Kolom DB** — `home.php` dan `produk.php` memindai `View/img/` untuk ekstensi `jpg`, `jpeg`, `png`, `webp` berbasis `id_barang` (`{id}.{ext}` atau `barang_{id}.{ext}`), dengan placeholder otomatis jika foto belum tersedia.
-4. **Konsistensi Data Multi-Baris** — Pencatatan penjualan membungkus insert nota, multi-detail barang, dan pengurangan stok dalam satu transaksi SQL atomik.
+1. **Satu Pintu Masuk (*Front Controller*)** - Pemeriksaan `session_start()`, whitelist halaman, dan proteksi rute admin terpusat di `index.php`.
+2. **Pemisahan Tanggung Jawab MVC** - Query SQL hanya berada di folder `Model/`, validasi & kontrol akses di `Controller/`, dan rendering HTML/CSS/JS di `View/`.
+3. **Deteksi Foto Tanpa Kolom DB** - `home.php` dan `produk.php` memindai `View/img/` untuk ekstensi `jpg`, `jpeg`, `png`, `webp` berbasis `id_barang` (`{id}.{ext}` atau `barang_{id}.{ext}`), dengan placeholder otomatis jika foto belum tersedia.
+4. **Konsistensi Data Multi-Baris** - Pencatatan penjualan membungkus insert nota, multi-detail barang, dan pengurangan stok dalam satu transaksi SQL atomik.
 
 <br/>
 
@@ -459,7 +459,7 @@ flowchart LR
 
 <div align="center">
 
-**Sultan Taman Ikan** — Sistem Katalog & Manajemen Toko Ikan Hias  
+**Sultan Taman Ikan** - Sistem Katalog & Manajemen Toko Ikan Hias  
 *Tugas Besar Pemrograman Lanjut & Basis Data (PLBD)*
 
 <br/>
