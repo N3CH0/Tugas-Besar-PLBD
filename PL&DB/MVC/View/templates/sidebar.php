@@ -25,9 +25,6 @@ $initial = strtoupper(substr($userNama, 0, 1));
     <a href="index.php?page=penjualan" class="<?= $currentPage === 'penjualan' ? 'active' : '' ?>">
         <i class="fa-solid fa-cash-register"></i> Penjualan
     </a>
-    <a href="index.php?page=pengeluaran" class="<?= $currentPage === 'pengeluaran' ? 'active' : '' ?>">
-        <i class="fa-solid fa-receipt"></i> Pengeluaran
-    </a>
 
     <?php if ($userPeran === 'pemilik'): ?>
         <div class="sidebar-label">Kelola Akun</div>
